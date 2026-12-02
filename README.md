@@ -5,6 +5,7 @@ The first steps toward a body for MV2 of Munim, Inc.:
 - a human-like gaze controller
 - an attention module that decides who to look at
 - a way to measure whether that gaze looks human, against two sets of human figures
+- two named timing profiles, one for each set of figures
 - a webcam rehearsal that runs the code on real faces before any head exists
 - a harness for the Reachy Mini simulation
 
@@ -31,6 +32,7 @@ Everything except `haar_rehearsal.py` and `run_sim.py` is pure Python standard l
 | `gazestats.py` | 0.3.0 | Measures a gaze timeline against the classic human figures |
 | `rehearsal.py`, `haar_rehearsal.py`, `run_rehearsal.py` | 0.4.0 | Webcam stands in for the head's camera; log-only, no images kept |
 | `gazenorms.py` | 0.5.0 | Measured figures from head-worn eye trackers; glance length for a target share |
+| `gazeprofiles.py` | 0.6.0 | Named timing profiles: `classic` (the default) and `measured` |
 | `run_sim.py` | 0.1.0 | Drives the Reachy Mini MuJoCo simulation and records how it follows |
 
 ## gaze.py: how the head moves
@@ -52,25 +54,18 @@ Each tick it takes the faces the camera sees and the direction of any speech, ke
 - **An unseen voice turns the head** toward the sound so the camera can find the speaker.
 - **Newcomers draw a look**, with a bonus that fades over about two seconds.
 - **No flicker.** The current target keeps a margin and is held for at least 0.8 s.
-- **Looks have a set length, then a glance aside and slightly down:**
-
-  | Condition | Look | Glance away | Share looking |
-  |---|---|---|---|
-  | Listening (the other person talks) | 3.0 s | 1.0 s | 75.0 % |
-  | Quiet (nobody talks) | 3.3 s | 1.0 s | 76.7 % |
-  | Speaking (`self_speaking=True`) | 2.0 s | 2.5 s | 44.4 % |
-
+- **Looks have a set length, then a glance aside and slightly down.** The lengths come from a timing profile (next section).
 - **Start an utterance looking away, finish it looking back** (Kendon 1967). This is for when MV2's voice returns. Never pass his own voice in as `sound`.
 - **Room-frame memory.** A face keeps its place for 1 s after it leaves view.
 
 ```python
 from gaze import GazeController
-from attention import AttentionSelector
+from gazeprofiles import make_selector
 
-ctl = GazeController(hfov_deg=65, vfov_deg=50)      # set to your camera
-att = AttentionSelector(hfov_deg=65, vfov_deg=50)
-faces = [("a", 0.4, -0.1), ("b", -0.6, 0.0)]        # (id, x, y) from a face detector
-sound = {"yaw_err": 25.0, "speech": True}           # or {"doa": rad, "speech": True}
+ctl = GazeController(hfov_deg=65, vfov_deg=50)                  # set to your camera
+att = make_selector("measured", hfov_deg=65, vfov_deg=50)       # or "classic"
+faces = [("a", 0.4, -0.1), ("b", -0.6, 0.0)]                    # (id, x, y) from a face detector
+sound = {"yaw_err": 25.0, "speech": True}                       # or {"doa": rad, "speech": True}
 d = att.step(0.02, ctl.head_yaw, ctl.head_pitch, faces, sound, self_speaking=False)
 cmd = ctl.step(0.02, d.err)
 print(d.as_dict(), cmd.as_dict())
@@ -78,32 +73,41 @@ print(d.as_dict(), cmd.as_dict())
 
 Speech directions are taken in the head's frame. Whether a Reachy Mini's `get_DoA()` reads in the head or the body frame still has to be checked.
 
-## Does it look like a person? Two sets of human figures
+## Two sets of human figures, two profiles
 
 `gazestats.py` takes a timeline of attention decisions and who was talking, and reports for listening, speaking and quiet stretches the share of time looking at the other person, the length of looks and the length of glances away. `compare()` sets them next to a table of human figures.
 
-Version 0.3.0 tuned the timing to the classic figures (`gazestats.NORMS`), which we only had through later summaries. In 0.5.0 we read two recent studies that used head-worn eye trackers in real conversation, and their figures (`gazenorms.MEASURED`) are much higher:
+Version 0.3.0 tuned the timing to the classic figures (`gazestats.NORMS`), which we only had through later summaries. In 0.5.0 we read two recent studies that used head-worn eye trackers in real conversation (`gazenorms.MEASURED`). Their figures are much higher. Rogers et al. (2018) tracked 49 adults in 4-minute getting-acquainted conversations at 1 m. People looked away from their partner's face for about 29 % of the time while speaking and 10 % while listening. Mutual face gaze took 63 % of the conversation, in episodes of 2.2 s on average. True eye contact took only 12 %, in episodes of 0.36 s.
 
-| Condition | attention.py now | Classic figure | Measured with eye trackers |
-|---|---|---|---|
-| Listening | 75.0 % | about 75 % (Argyle and Ingham 1972) | 90 % (Rogers et al. 2018) |
-| Speaking | 44.4 % | about 41 % (Argyle and Ingham 1972); about 50 % in fluent speech (Kendon 1967) | 71 % (Rogers et al. 2018) |
+Version 0.6.0 does not pick a winner. `gazeprofiles.py` offers both, and `AttentionSelector()` with no arguments still behaves exactly as in 0.3.0:
 
-Rogers et al. tracked 49 adults in 4-minute getting-acquainted conversations at 1 m and found that people looked away from their partner's face for about 29 % of the time while speaking and 10 % while listening. Mutual face gaze took 63 % of the conversation, in episodes of 2.2 s on average. True eye contact took only 12 %, in episodes of 0.36 s. Ho et al. (2015) found that a partner starts to speak about 0.42 s after a look toward them begins.
+| Condition | `classic` (default) | `measured` | Classic figure | Measured with eye trackers |
+|---|---|---|---|---|
+| Listening | 3.0 s look, 1.0 s glance: 75.0 % | 4.5 s look, 0.5 s glance: 90.0 % | about 75 % (Argyle and Ingham 1972) | 90 % (Rogers et al. 2018) |
+| Speaking | 2.0 s look, 2.5 s glance: 44.4 % | 1.856 s look, 0.758 s glance: 71.0 % | about 41 % (Argyle and Ingham 1972); about 50 % in fluent speech (Kendon 1967) | 71 % (Rogers et al. 2018) |
+| Quiet | 3.3 s look, 1.0 s glance: 76.7 % | same as listening: 90.0 % | 3.3 s preferred direct gaze (Binetti et al. 2016) | none |
 
-The two sets come from different decades, tasks and methods (observers watching versus trackers on the eyes), so neither is "the" human figure. We have not changed the timing yet. The next timing change will pick one set and say why, and `gazenorms.aversion_for_share()` gives the glance length for any target. With today's look lengths, 90 % needs 0.33 s glances while listening and 71 % needs 0.82 s while speaking.
+How the `measured` numbers were chosen:
+
+- **Speaking glance, 0.758 s.** Each utterance starts with one glance away, and the head looks back when it ends. Ho et al. (2015) found that a speaker's own gaze toward the partner follows the start of their speech by about 0.78 s and 0.74 s in two games (peaks of cross-correlations, not per-turn timings). We use the mean. The look then follows from the 71 % share: 0.758 × 0.71 / 0.29 = 1.856 s.
+- **Listening glance, 0.5 s (our choice, not a measured figure).** With 3.0 s looks, 90 % would need 0.33 s glances. A Reachy Mini has no eyes, so the whole head must turn about 13° away and back. At the default 180 deg/s peak speed that round trip alone takes 0.28 s, which would leave almost nothing to be seen as a glance. So glances have a 0.5 s floor, and the look is lengthened to keep 90 %: 4.5 s, within the 2-7 s range of single gazes reported by Argyle and Ingham.
+- **Quiet** has no measured figure, and attention.py uses one glance length for listening and quiet, so quiet takes the listening timing.
+
+A controller stepped at a fixed rate rounds each look and glance up to whole steps. At 4 steps a second, the `measured` speaking timing becomes 2.0 s looks and 1.0 s glances, which is 67 % rather than 71 %. The tests show this. At the rehearsal's 10 steps a second the rounding is smaller.
 
 ```python
 from gazestats import simulate_conversation, summarise, compare
 from gazenorms import MEASURED
-s = summarise(simulate_conversation([("partner", 20.0), ("self", 9.0), ("none", 8.6)]))
-for row in compare(s):            # classic figures
-    print(row)
-for row in compare(s, MEASURED):  # eye-tracker figures
+from gazeprofiles import make_selector, shares
+
+print(shares("measured"))                       # nominal shares
+s = summarise(simulate_conversation([("partner", 20.0), ("self", 9.0), ("none", 8.6)],
+                                    selector=make_selector("measured")))
+for row in compare(s, MEASURED):                # eye-tracker figures
     print(row)
 ```
 
-The scripted scene keeps the head still and puts one person straight ahead, so it measures choices, not motion. Human figures vary widely between people, cultures and tasks. Matching them is a starting point, not proof that the head feels natural. That needs people sitting with it.
+The scripted scene keeps the head still and puts one person straight ahead, so it measures choices, not motion. Human figures vary widely between people, cultures and tasks. The two sets come from different decades, tasks and methods (observers watching versus trackers on the eyes), so neither is "the" human figure. Matching one is a starting point, not proof that the head feels natural. That needs people sitting with it, and the plan is to try both profiles then.
 
 ## Webcam rehearsal (0.4.0)
 
@@ -121,7 +125,7 @@ Starts the Reachy Mini daemon in a headless MuJoCo simulation, records the SDK v
 ## Tests
 
 ```
-python -m unittest -v test_gaze test_attention test_gazestats test_rehearsal test_gazenorms
+python -m unittest -v test_gaze test_attention test_gazestats test_rehearsal test_gazenorms test_gazeprofiles
 ```
 
 Every expected value in the tests was worked out by hand.
