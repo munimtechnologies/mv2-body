@@ -8,6 +8,7 @@ from gaze import GazeController
 
 # hfov 90 / vfov 60 make the geometry easy: x = -1 is 45 deg to the left.
 FOV = {"hfov_deg": 90.0, "vfov_deg": 60.0}
+TALK = {"yaw_err": 0.0, "speech": True}   # the face straight ahead is talking
 
 
 def run(att, steps, dt, faces=(), sound=None, head_yaw=0.0, head_pitch=0.0):
@@ -30,6 +31,8 @@ class TestHelpers(unittest.TestCase):
         with self.assertRaises(ValueError):
             AttentionSelector(aversion_s=0.0)
         with self.assertRaises(ValueError):
+            AttentionSelector(speak_aversion_s=0.0)
+        with self.assertRaises(ValueError):
             AttentionSelector().step(0.0, 0.0, 0.0)
 
     def test_nothing(self):
@@ -49,7 +52,7 @@ class TestChoosing(unittest.TestCase):
     def test_no_flicker_between_equal_faces(self):
         att = AttentionSelector(**FOV)
         faces = [("A", -0.5, 0.0), ("B", 0.5, 0.0)]
-        for _ in range(30):  # 3.0 s, shorter than one mutual-gaze bout
+        for _ in range(30):  # 3.0 s, shorter than one 3.3 s look
             d = att.step(0.1, 0.0, 0.0, faces)
             self.assertEqual((d.kind, d.face_id), ("face", "A"))
 
@@ -115,6 +118,7 @@ class TestMemoryAndAversion(unittest.TestCase):
         self.assertEqual(d.kind, "none")
 
     def test_mutual_gaze_breaks(self):
+        # A 1.0 s look is exactly four 0.25 s ticks, then a 0.5 s glance.
         att = AttentionSelector(mutual_gaze_s=1.0, aversion_s=0.5, **FOV)
         kinds = []
         for _ in range(9):
@@ -123,25 +127,53 @@ class TestMemoryAndAversion(unittest.TestCase):
             if d.kind == "avert":
                 self.assertAlmostEqual(abs(d.err[0]), 12.0, places=9)
                 self.assertAlmostEqual(d.err[1], -6.0, places=9)
-        self.assertEqual(kinds, ["face", "face", "face", "avert", "avert",
-                                 "face", "face", "face", "avert"])
+        self.assertEqual(kinds, ["face"] * 4 + ["avert"] * 2 + ["face"] * 3)
 
     def test_speaker_held_longer(self):
         att = AttentionSelector(mutual_gaze_s=1.0, listen_gaze_s=2.0, **FOV)
-        kinds = [att.step(0.25, 0.0, 0.0, [("A", 0.0, 0.0)],
-                          {"yaw_err": 0.0, "speech": True}).kind for _ in range(8)]
-        self.assertEqual(kinds, ["face"] * 7 + ["avert"])
+        kinds = [att.step(0.25, 0.0, 0.0, [("A", 0.0, 0.0)], TALK).kind
+                 for _ in range(9)]
+        self.assertEqual(kinds, ["face"] * 8 + ["avert"])
+
+    def test_listening_cycle_defaults(self):
+        # Defaults: 3.0 s look, 1.0 s glance while listening (75 %).
+        att = AttentionSelector(**FOV)
+        kinds = [att.step(0.25, 0.0, 0.0, [("A", 0.0, 0.0)], TALK).kind
+                 for _ in range(20)]
+        self.assertEqual(kinds, ["face"] * 12 + ["avert"] * 4 + ["face"] * 4)
+
+
+class TestSpeaking(unittest.TestCase):
+    def test_utterance_starts_with_a_glance(self):
+        # Defaults while speaking: glance away 2.5 s first, then look 2.0 s.
+        att = AttentionSelector(**FOV)
+        ds = [att.step(0.25, 0.0, 0.0, [("A", 0.0, 0.0)], None, self_speaking=True)
+              for _ in range(20)]
+        self.assertEqual([d.kind for d in ds],
+                         ["avert"] * 10 + ["face"] * 8 + ["avert"] * 2)
+        self.assertEqual(ds[10].reason, "talking to them")
+        self.assertAlmostEqual(abs(ds[0].err[0]), 12.0, places=9)
+
+    def test_utterance_ends_looking_back(self):
+        att = AttentionSelector(**FOV)
+        for _ in range(3):
+            d = att.step(0.25, 0.0, 0.0, [("A", 0.0, 0.0)], None, self_speaking=True)
+            self.assertEqual(d.kind, "avert")
+        d = att.step(0.25, 0.0, 0.0, [("A", 0.0, 0.0)], None, self_speaking=False)
+        self.assertEqual((d.kind, d.face_id), ("face", "A"))
+        self.assertAlmostEqual(d.err[0], 0.0, places=9)
 
 
 class TestWithGaze(unittest.TestCase):
     def test_closed_loop_turns_to_new_speaker(self):
         # A sits straight ahead, B 30 deg to the left. B starts talking at 3 s.
+        # The scene ends at 5.8 s, before the first 3.0 s look at B ends.
         ctl = GazeController(**FOV)
         att = AttentionSelector(**FOV)
         people = {"A": 0.0, "B": 30.0}
         dt = 0.02
         yaw_at_2_9 = None
-        for i in range(1, 351):
+        for i in range(1, 291):
             t = i * dt
             faces = []
             for fid in sorted(people):
@@ -158,7 +190,7 @@ class TestWithGaze(unittest.TestCase):
             if i == 145:
                 yaw_at_2_9 = ctl.head_yaw
         self.assertAlmostEqual(yaw_at_2_9, 0.0, delta=0.5)
-        self.assertEqual(d.face_id, "B")
+        self.assertEqual((d.kind, d.face_id), ("face", "B"))
         self.assertAlmostEqual(ctl.head_yaw, 30.0, delta=2.0)
         self.assertAlmostEqual(ctl.body_yaw, 0.0, delta=1e-9)
 

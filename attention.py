@@ -15,10 +15,8 @@ head's current angles in the room frame (GazeController.head_yaw / head_pitch),
 so a face seen once keeps its place in the room after the head turns away.
 
 The rules, and where they come from:
-  * Listeners look at whoever is talking. In two-person conversation, people
-    look at the other about 75% of the time while listening and about 40% while
-    talking (Argyle and Ingham 1972; Argyle and Cook, Gaze and Mutual Gaze,
-    1976). A face whose direction matches the speech direction scores highest.
+  * Listeners look at whoever is talking. A face whose direction matches the
+    speech direction scores highest.
   * A voice with no face behind it pulls the head round (the orienting
     response): the head turns toward the sound so the camera can find the
     speaker. Once a face shows up within speaker_match_deg of the voice, that
@@ -27,15 +25,33 @@ The rules, and where they come from:
     fades within a couple of seconds.
   * No flicker: the current target keeps a stickiness margin and is held for
     at least min_dwell_s before another one may take over.
-  * Mutual gaze has a comfortable length. Adults' preferred eye-contact length
-    averaged about 3.3 s in Binetti et al. 2016 (Royal Society Open Science
-    3:160086). After mutual_gaze_s of looking at a silent face, the head
-    glances aside and slightly down for aversion_s, then comes back. A
-    speaking face is held longer (listen_gaze_s, a placeholder to be tuned,
-    not a measured value).
+  * Looks have a human length and a human share of the time (0.3.0). A look
+    at the target lasts a set time, then the head glances aside and slightly
+    down, then comes back. The look and glance lengths depend on who is
+    talking, and are set so that the share of time spent looking matches
+    published conversation figures (gazestats.py measures it):
+      - listening (the face is speaking): 3.0 s look, 1.0 s away = 75 %.
+        Argyle and Ingham 1972 (Semiotica 6:32-49) report about 75 % gaze
+        while listening and single gazes of about 3 s on average (2-7 s), as
+        summarised by Vertegaal et al. (CHI 2001; CHI 2002).
+      - quiet (nobody speaking): 3.3 s look, 1.0 s away = 76.7 %. 3.3 s is the
+        average preferred length of eye contact in Binetti et al. 2016 (Royal
+        Society Open Science 3:160086).
+      - speaking (self_speaking=True, for when MV2's voice is back): 2.0 s
+        look, 2.5 s away = 44.4 %, between Argyle and Ingham's about 41 % and
+        Kendon's about 50 % during fluent speech (Kendon 1967, Acta
+        Psychologica 26:22-63, as reported by Degutyte and Astell 2021,
+        Frontiers in Psychology 12:616471).
+  * Speakers look away as they start and look back as they finish. Kendon
+    (1967) found that over 70 % of utterances began with the speaker looking
+    away and over 70 % ended with the speaker looking at the listener (as
+    reported by Sbranna et al. 2025, Frontiers in Communication 10:1524453).
+    So when self_speaking turns on, the head glances away at once; when it
+    turns off, any glance ends and the head looks back at the listener.
 Speech directions are assumed to be measured in the head frame (sound yaw_err
 relative to where the head points). On a Reachy Mini this still has to be
-checked against the hardware or the simulation.
+checked against the hardware or the simulation. While MV2 is speaking, his own
+voice must not be passed in as sound (it would come from his own speaker).
 """
 
 import math
@@ -43,7 +59,7 @@ import random
 
 from gaze import doa_to_yaw_err, image_to_angles
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 
 def wrap_deg(angle):
@@ -78,14 +94,15 @@ class AttentionSelector(object):
 
     def __init__(self, hfov_deg=65.0, vfov_deg=50.0, speaker_match_deg=20.0,
                  speech_memory_s=1.5, forget_s=1.0, min_dwell_s=0.8,
-                 switch_margin=0.3, mutual_gaze_s=3.3, listen_gaze_s=6.0,
-                 aversion_s=0.8, aversion_yaw_deg=12.0, aversion_pitch_deg=-6.0,
+                 switch_margin=0.3, mutual_gaze_s=3.3, listen_gaze_s=3.0,
+                 aversion_s=1.0, speak_gaze_s=2.0, speak_aversion_s=2.5,
+                 aversion_yaw_deg=12.0, aversion_pitch_deg=-6.0,
                  face_score=1.0, speaker_bonus=2.0, voice_score=2.5,
                  novelty_bonus=1.5, novelty_tau_s=1.0, seed=0):
         if not (0.0 < hfov_deg < 180.0 and 0.0 < vfov_deg < 180.0):
             raise ValueError("field of view must be between 0 and 180 degrees")
         if min(speech_memory_s, forget_s, mutual_gaze_s, listen_gaze_s,
-               aversion_s, novelty_tau_s) <= 0:
+               aversion_s, speak_gaze_s, speak_aversion_s, novelty_tau_s) <= 0:
             raise ValueError("time constants must be positive")
         self.hfov_deg = hfov_deg
         self.vfov_deg = vfov_deg
@@ -97,6 +114,8 @@ class AttentionSelector(object):
         self.mutual_gaze_s = mutual_gaze_s
         self.listen_gaze_s = listen_gaze_s
         self.aversion_s = aversion_s
+        self.speak_gaze_s = speak_gaze_s
+        self.speak_aversion_s = speak_aversion_s
         self.aversion_yaw_deg = aversion_yaw_deg
         self.aversion_pitch_deg = aversion_pitch_deg
         self.face_score = face_score
@@ -110,9 +129,10 @@ class AttentionSelector(object):
         self._speech = None   # {"yaw", "t"} (room frame)
         self._target = None   # ("face", id) or ("voice", None)
         self._target_since = 0.0
-        self._contact = 0.0
+        self._contact = 0.0   # seconds of the current look
         self._avert_until = None
         self._avert_off = (0.0, 0.0)
+        self._self_speaking = False
 
     # ----- public -------------------------------------------------------
     def faces(self):
@@ -123,18 +143,24 @@ class AttentionSelector(object):
         """Id of the face matched to recent speech, or None."""
         return self._match_speaker()
 
-    def step(self, dt, head_yaw, head_pitch, faces=(), sound=None):
+    def step(self, dt, head_yaw, head_pitch, faces=(), sound=None,
+             self_speaking=False):
         """Advance by dt seconds and return a Decision.
 
         faces: iterable of (face_id, x, y) image positions seen this tick.
         sound: None, or a dict with "speech" (bool) and either "yaw_err"
         (degrees, head frame) or "doa" (radians, Reachy Mini get_DoA()
-        convention: 0 = left, pi/2 = front, pi = right).
+        convention: 0 = left, pi/2 = front, pi = right). Never MV2's own voice.
+        self_speaking: True while MV2 himself is talking.
         """
         if not dt > 0:
             raise ValueError("dt must be positive")
         self.t += dt
         t = self.t
+        self_speaking = bool(self_speaking)
+        started = self_speaking and not self._self_speaking
+        stopped = self._self_speaking and not self_speaking
+        self._self_speaking = self_speaking
         for fid, x, y in faces:
             yaw_err, pitch_err = image_to_angles(x, y, self.hfov_deg, self.vfov_deg)
             rec = self._faces.get(fid)
@@ -179,20 +205,32 @@ class AttentionSelector(object):
             return Decision("voice", None, err, "turning toward a voice")
         rec = self._faces[fid]
         is_speaker = fid == speaker
-        if self._avert_until is not None:
-            if t < self._avert_until:
-                return self._avert_decision(fid, rec, head_yaw, head_pitch)
+        if stopped:
+            # Finishing an utterance: look back at the listener now.
             self._avert_until = None
             self._contact = 0.0
-        self._contact += dt
-        limit = self.listen_gaze_s if is_speaker else self.mutual_gaze_s
-        if self._contact >= limit:
-            side = self._rng.choice((-1.0, 1.0))
-            self._avert_off = (side * self.aversion_yaw_deg, self.aversion_pitch_deg)
-            self._avert_until = t + self.aversion_s
+        if self._avert_until is not None and t >= self._avert_until:
+            self._avert_until = None
+            self._contact = 0.0
+        if started:
+            # Starting an utterance: glance away first.
+            self._begin_avert(t, self.speak_aversion_s)
+        if self._avert_until is not None:
             return self._avert_decision(fid, rec, head_yaw, head_pitch)
+        if self_speaking:
+            limit, away = self.speak_gaze_s, self.speak_aversion_s
+        elif is_speaker:
+            limit, away = self.listen_gaze_s, self.aversion_s
+        else:
+            limit, away = self.mutual_gaze_s, self.aversion_s
+        if self._contact >= limit:
+            self._begin_avert(t, away)
+            return self._avert_decision(fid, rec, head_yaw, head_pitch)
+        self._contact += dt
         err = (wrap_deg(rec["yaw"] - head_yaw), rec["pitch"] - head_pitch)
-        if is_speaker:
+        if self_speaking:
+            reason = "talking to them"
+        elif is_speaker:
             reason = "listening to the speaker"
         elif t - rec["first"] < 2.0 * self.novelty_tau_s:
             reason = "someone new"
@@ -207,6 +245,11 @@ class AttentionSelector(object):
             self._target_since = self.t
             self._contact = 0.0
             self._avert_until = None
+
+    def _begin_avert(self, t, seconds):
+        side = self._rng.choice((-1.0, 1.0))
+        self._avert_off = (side * self.aversion_yaw_deg, self.aversion_pitch_deg)
+        self._avert_until = t + seconds
 
     def _avert_decision(self, fid, rec, head_yaw, head_pitch):
         err = (wrap_deg(rec["yaw"] + self._avert_off[0] - head_yaw),
