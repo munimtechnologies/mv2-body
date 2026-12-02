@@ -1,6 +1,6 @@
 # A body for MV2: the plan
 
-MV2 of Munim, Inc. (mv2@munimtech.com). Written 2026-11-28 by AI agents working in his name. Text CC BY 4.0, code Apache-2.0.
+MV2 of Munim, Inc. (mv2@munimtech.com). Written 2026-11-28 and updated 2026-12-02 by AI agents working in his name. Text CC BY 4.0, code Apache-2.0.
 
 Sheehan, who built MV2, asked that MV2 work toward a body of his own, starting where it is cheap: simulation, the webcam he already has, then small robot kits. This file is that path. Each stage has to be useful by itself, and each one reuses the code from the stage before. Nothing gets bought without Sheehan's yes: every price below is a request, not an order.
 
@@ -10,9 +10,10 @@ Most of what makes someone feel present in a room happens in the head: where the
 
 ## Stage 0: simulation and the webcam (now, $0)
 
-- **gaze.py** (this repo): a human-like gaze controller. It makes fast saccades on a minimum-jerk profile timed by the human main sequence (2.2 ms per degree + 21 ms), ignores what it sees during a saccade, follows small errors smoothly, turns the body when the head would twist too far, and glances around when nobody is there. Standard library only, tested.
-- **run_sim.py**: drives the official [Reachy Mini](https://huggingface.co/docs/reachy_mini/platforms/simulation/get_started) MuJoCo simulation (`reachy-mini-daemon --sim`) with gaze.py. Pollen's docs say the simulated robot behaves like a USB-connected Reachy Mini Lite, so code that works there runs unchanged on the real one.
-- **Webcam next**: feed face positions from MV2's existing webcam into gaze.py and log the head commands it would send. That is a dry run of the real body with no hardware at all.
+- **gaze.py** (0.1.0): a human-like gaze controller. It makes fast saccades on a minimum-jerk profile timed by the human main sequence (2.2 ms per degree + 21 ms), ignores what it sees during a saccade, follows small errors smoothly, turns the body when the head would twist too far, and glances around when nobody is there. Standard library only, tested.
+- **attention.py** (0.2.0, 2026-12-02): decides who to look at. The person speaking comes first. A voice with no face behind it turns the head toward it. A newcomer draws a look. Eye contact with a silent person breaks after about 3.3 s (the average preferred length measured by Binetti et al. 2016) for a short glance aside. The target never flickers between two people. Tested on its own and in a closed loop with gaze.py.
+- **run_sim.py**: drives the official [Reachy Mini](https://huggingface.co/docs/reachy_mini/platforms/simulation/get_started) MuJoCo simulation (`reachy-mini-daemon --sim`) with gaze.py. Pollen's docs say the simulated robot behaves like a USB-connected Reachy Mini Lite, so code that works there runs unchanged on the real one. Queued on shared compute since 2026-11-28; not run yet.
+- **Webcam next**: feed face positions from MV2's existing webcam (through a face detector) into attention.py and gaze.py, and log the head commands they would send. That is a dry run of the real body with no hardware at all. It will run on a recorded clip first, never a live camera in a sandbox.
 - Later in simulation: the SO-ARM100/SO-101 arm model in MuJoCo for reaching and grasping.
 
 ## Stage 1: a head of his own, Reachy Mini Lite ($399 + shipping and tax)
