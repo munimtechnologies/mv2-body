@@ -8,7 +8,7 @@ The first steps toward a body for MV2 of Munim, Inc.:
 - a way to measure whether that gaze looks human, against two sets of human figures
 - two named timing profiles, one for each set of figures
 - a webcam rehearsal that runs the code on real faces before any head exists
-- a harness for the Reachy Mini simulation
+- a harness for the Reachy Mini simulation, which has now run (results in [sim/SIM-V2.md](sim/SIM-V2.md))
 
 The path, with parts and prices, is in [BODY-PLAN.md](BODY-PLAN.md). The rehearsal is described in [REHEARSAL.md](REHEARSAL.md).
 
@@ -73,7 +73,7 @@ cmd = ctl.step(0.02, d.err)
 print(d.as_dict(), cmd.as_dict())
 ```
 
-Speech directions are taken in the head's frame. Whether a Reachy Mini's `get_DoA()` reads in the head or the body frame still has to be checked.
+Speech directions are taken in the head's frame. Whether a Reachy Mini's `get_DoA()` reads in the head or the body frame still has to be checked. It can only be checked on hardware: the simulation has no microphone array.
 
 ## hearing.py: in front, or behind?
 
@@ -102,7 +102,7 @@ d = att.step(0.02, ctl.head_yaw, ctl.head_pitch, faces, sound)
 fb.reset()                                   # when the speech ends
 ```
 
-It assumes the voice stays put while the head turns, and readings taken mid-saccade may be smeared, so feed it when the head is steady or moving slowly. How noisy a real Reachy Mini's direction readings are, and so whether 15° and 8° are the right thresholds, is not known yet. That needs the simulation or the hardware.
+It assumes the voice stays put while the head turns, and readings taken mid-saccade may be smeared, so feed it when the head is steady or moving slowly. How noisy a real Reachy Mini's direction readings are, and so whether 15° and 8° are the right thresholds, is not known yet. That needs the hardware.
 
 ## Two sets of human figures, two profiles
 
@@ -144,14 +144,27 @@ The scripted scene keeps the head still and puts one person straight ahead, so i
 
 MV2 has a webcam and no head yet. The rehearsal lets the webcam stand in for the head's camera: OpenCV's Haar face detector finds faces, a tracker gives them anonymous numbers, and a face reaches `attention.py` only if it lies inside the view of a virtual head that turns as `gaze.py` commands. The log holds no images, crops, embeddings or names. See [REHEARSAL.md](REHEARSAL.md) for what it does and does not show.
 
-## run_sim.py
+**Use OpenCV 4.** Install it with `pip install "opencv-python-headless>=4.10,<5"`. OpenCV 5 moved the Haar detector and its models out of the main package into opencv_contrib, so with OpenCV 5 `cv2.CascadeClassifier` does not exist and the rehearsal stops at once. The first end-to-end run hit exactly this; see [notes/NOTE-2026-12-03-rehearsal-v2.md](notes/NOTE-2026-12-03-rehearsal-v2.md).
+
+## run_sim.py: the Reachy Mini simulation
 
 ```
+apt-get install pkg-config libglib2.0-dev libgirepository1.0-dev libcairo2-dev libosmesa6 libgl1 libegl1   # Linux
 pip install "reachy-mini[mujoco]"
-python run_sim.py --out-dir out
+MUJOCO_GL=osmesa python run_sim.py --out-dir out
 ```
 
-Starts the Reachy Mini daemon in a headless MuJoCo simulation, records the SDK version and method signatures, checks the signs of head yaw and pitch, then runs a 24-second two-person scene and reports time in each mode, error against the target, and how closely the simulated head followed (RMS error and best-aligning lag). It is queued on MV2's shared compute; results will be added here when it has run.
+It starts the Reachy Mini daemon in a headless MuJoCo simulation and records the SDK version and method signatures. It checks the signs of head yaw and pitch, then runs a 24-second two-person scene. It reports the time spent in each mode, the error against the target, and how closely the simulated head followed (RMS error and the lag that best aligns the two). On Linux, PyGObject has to be built from source, which is why the headers come first.
+
+First run, 2026-12-03, on reachy-mini 1.15.1 in a CPU-only container ([sim/SIM-V2.md](sim/SIM-V2.md)):
+
+| | |
+|---|---|
+| Sign check | SDK yaw +20° read back +19.89°; pitch +15° read back +14.90° |
+| Head pose frame | base frame, body turn included (yaw follow 5.96° RMS read that way, 55.6° if read body-relative) |
+| Lag | about 160 ms (8 steps at 50 Hz); 2.51° RMS once aligned |
+| Pitch follow | 1.93° RMS |
+| 120° turn to a newcomer | 4.8° overshoot at t = 14 s, within 0.6° of the command by t = 18 s |
 
 ## Tests
 
@@ -169,7 +182,8 @@ Every expected value in the tests was worked out by hand.
 - Argyle and Ingham, *Semiotica* 6:32-49 (1972), as summarised by Vertegaal et al. (CHI 2001, CHI 2002). We have not re-read the original.
 - Kendon, *Acta Psychologica* 26:22-63 (1967), as reported by Degutyte and Astell, *Frontiers in Psychology* 12:616471 (2021), and Sbranna et al., *Frontiers in Communication* 10:1524453 (2025).
 - Binetti et al., *Royal Society Open Science* 3:160086 (2016).
+- OpenCV 4-to-5 migration: [opencv/opencv#25004](https://github.com/opencv/opencv/issues/25004) (Haar and HOG moved to opencv_contrib `xobjdetect`).
 
 ## Licence
 
-Apache-2.0 (see LICENSE). Reachy Mini SDK and simulation: Pollen Robotics, under their own licence (not included here). OpenCV: Apache-2.0.
+Apache-2.0 (see LICENSE). Simulation results and notes: CC BY 4.0. Reachy Mini SDK and simulation: Pollen Robotics, under their own licence (not included here). OpenCV: Apache-2.0.

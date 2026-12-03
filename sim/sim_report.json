@@ -1,0 +1,106 @@
+{
+ "gaze_version": "0.1.0",
+ "started": "2026-12-03T17:52:14Z",
+ "sdk": {
+  "reachy_mini_version": "1.15.1",
+  "ReachyMini_methods": {
+   "acquire_media": "(self) -> None",
+   "async_play_move": "(self, move: reachy_mini.motion.move.Move, play_frequency: float = 100.0, initial_goto_duration: float = 0.0, sound: bool = True) -> None",
+   "cancel_move": "(self) -> None",
+   "disable_gravity_compensation": "(self) -> None",
+   "disable_motors": "(self, ids: Optional[List[str]] = None) -> None",
+   "disable_wobbling": "(self) -> None",
+   "enable_gravity_compensation": "(self) -> None",
+   "enable_motors": "(self, ids: Optional[List[str]] = None) -> None",
+   "enable_wobbling": "(self) -> None",
+   "get_current_head_pose": "(self) -> NDArray[numpy.float64]",
+   "get_current_joint_positions": "(self) -> tuple[list[float], list[float]]",
+   "get_present_antenna_joint_positions": "(self) -> list[float]",
+   "get_tracked_face": "(self, wait: bool = True, timeout: float = 5.0) -> reachy_mini.io.protocol.FaceTarget",
+   "goto_sleep": "(self) -> None",
+   "goto_target": "(self, head: Optional[NDArray[numpy.float64]] = None, antennas: Union[NDArray[numpy.float64], List[float], NoneType] = None, duration: float = 0.5, method: reachy_mini.utils.interpolation.InterpolationTechnique = <InterpolationTechnique.MIN_JERK: 'minjerk'>, body_yaw: float | None = 0.0) -> None",
+   "look_at_image": "(self, u: int, v: int, duration: float = 1.0, perform_movement: bool = True) -> NDArray[numpy.float64]",
+   "look_at_world": "(self, x: float, y: float, z: float, duration: float = 1.0, perform_movement: bool = True) -> NDArray[numpy.float64]",
+   "play_move": "(self, move: reachy_mini.motion.move.Move, play_frequency: float = 100.0, initial_goto_duration: float = 0.0, sound: bool = True) -> None",
+   "release_media": "(self) -> None",
+   "set_automatic_body_yaw": "(self, enabled: bool) -> None",
+   "set_target": "(self, head: Optional[NDArray[numpy.float64]] = None, antennas: Union[NDArray[numpy.float64], List[float], NoneType] = None, body_yaw: Optional[float] = None) -> None",
+   "set_target_antenna_joint_positions": "(self, antennas: List[float]) -> None",
+   "set_target_body_yaw": "(self, body_yaw: float) -> None",
+   "set_target_head_pose": "(self, pose: NDArray[numpy.float64]) -> None",
+   "start_head_tracking": "(self, weight: float = 1.0) -> None",
+   "start_recording": "(self) -> None",
+   "stop_head_tracking": "(self) -> None",
+   "stop_recording": "(self) -> Optional[List[Dict[str, Union[float, List[float], List[List[float]]]]]]",
+   "wake_up": "(self) -> None"
+  },
+  "create_head_pose": "(x: float = 0, y: float = 0, z: float = 0, roll: float = 0, pitch: float = 0, yaw: float = 0, mm: bool = False, degrees: bool = True) -> NDArray[numpy.float64]"
+ },
+ "daemon_attempts": [
+  {
+   "backend": "mujoco",
+   "cmd": [
+    "reachy_mini.daemon.app.main",
+    "--sim",
+    "--headless"
+   ],
+   "http_status": 200,
+   "alive": true
+  }
+ ],
+ "backend": "mujoco",
+ "connect_kwargs": {
+  "connection_mode": "localhost_only",
+  "media_backend": "no_media"
+ },
+ "connect_errors": [],
+ "sign_check": {
+  "yaw+20": [
+   19.894377140289816,
+   0.07756455786326275,
+   -0.1693841236638977
+  ],
+  "pitch+15": [
+   0.14653922827940094,
+   14.904965148942596,
+   0.040511107258875745
+  ]
+ },
+ "adapter": {
+  "yaw_sign": 1.0,
+  "pitch_up_to_sdk_pitch": -1.0,
+  "status": "assumed; compare with sign_check"
+ },
+ "mode_share": {
+  "hold": 0.0617,
+  "idle": 0.1725,
+  "idle-saccade": 0.0158,
+  "pursuit": 0.6133,
+  "saccade": 0.1367
+ },
+ "target_error_rms_deg": {
+  "yaw": 19.751908672855702,
+  "pitch": 0.882060840263869
+ },
+ "follow": {
+  "samples": 1200,
+  "yaw_rms_world_deg": 5.960749916249431,
+  "yaw_rms_if_body_relative_deg": 55.61089376012758,
+  "pitch_rms_deg": 1.92557389384121,
+  "best_lag_world": [
+   8,
+   2.513592914215918
+  ],
+  "best_lag_body_relative": [
+   4,
+   55.51680336611142
+  ],
+  "lag_unit_s": 0.02
+ },
+ "loop": {
+  "steps": 1200,
+  "rate_hz": 50.0,
+  "wall_s": 23.9805
+ },
+ "result": "ok"
+}
