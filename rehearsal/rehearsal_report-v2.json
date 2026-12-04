@@ -1,0 +1,113 @@
+{
+ "versions": {
+  "opencv": "4.14.0",
+  "scikit-image": "0.26.0",
+  "numpy": "2.5.5",
+  "rehearsal": "0.4.0",
+  "haar_rehearsal": "0.4.0"
+ },
+ "source_boxes_in_astronaut_photo": 1,
+ "checks": {
+  "C1_source_face_found": true,
+  "C2_hit_rate_ge_0.8_centre": true,
+  "C4_yaw_within_5deg_centre": true,
+  "C2_hit_rate_ge_0.8_right": true,
+  "C4_yaw_within_5deg_right": true,
+  "C3_empty_phase_boxes_le_10pct": true,
+  "C2_hit_rate_ge_0.8_left": true,
+  "C4_yaw_within_5deg_left": true,
+  "C5_within_limits": true
+ },
+ "patch_size_px": [
+  189,
+  189
+ ],
+ "phases": {
+  "centre": {
+   "frames": 60,
+   "first_index": 0,
+   "hit_rate": 1.0,
+   "frames_with_any_box": 60,
+   "boxes_not_on_the_face": 0,
+   "mean_centre_error_px": 1.0,
+   "true_yaw_deg": -0.0,
+   "median_head_yaw_second_half": 0.0
+  },
+  "right": {
+   "frames": 60,
+   "first_index": 60,
+   "hit_rate": 1.0,
+   "frames_with_any_box": 60,
+   "boxes_not_on_the_face": 0,
+   "mean_centre_error_px": 0.7071067811865476,
+   "true_yaw_deg": -17.66850462589874,
+   "median_head_yaw_second_half": -17.72
+  },
+  "nobody": {
+   "frames": 20,
+   "first_index": 120,
+   "hit_rate": null,
+   "frames_with_any_box": 0,
+   "boxes_not_on_the_face": 0,
+   "mean_centre_error_px": null,
+   "empty_phase_box_share": 0.0
+  },
+  "left": {
+   "frames": 80,
+   "first_index": 140,
+   "hit_rate": 1.0,
+   "frames_with_any_box": 80,
+   "boxes_not_on_the_face": 0,
+   "mean_centre_error_px": 0.7071067811865476,
+   "true_yaw_deg": 17.66850462589874,
+   "median_head_yaw_second_half": 17.72
+  }
+ },
+ "track_ids_used": [
+  1,
+  2,
+  3
+ ],
+ "kind_counts": {
+  "face": 136,
+  "avert": 22,
+  "none": 62
+ },
+ "gazestats": {
+  "other_s": 6.199999999999994,
+  "listening": {
+   "seconds": 0.0,
+   "look_share": null,
+   "look_bouts": 0,
+   "mean_look_s": null,
+   "away_bouts": 0,
+   "mean_away_s": null
+  },
+  "speaking": {
+   "seconds": 0.0,
+   "look_share": null,
+   "look_bouts": 0,
+   "mean_look_s": null,
+   "away_bouts": 0,
+   "mean_away_s": null
+  },
+  "quiet": {
+   "seconds": 15.79999999999996,
+   "look_share": 0.8607594936708862,
+   "look_bouts": 4,
+   "mean_look_s": 3.4000000000000004,
+   "away_bouts": 2,
+   "mean_away_s": 1.0999999999999999
+  }
+ },
+ "gazestats_vs_norms": [
+  [
+   "quiet",
+   "mean_look_s",
+   3.4000000000000004,
+   3.3,
+   0.10000000000000053
+  ]
+ ],
+ "all_checks_passed": true
+}
