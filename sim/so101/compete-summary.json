@@ -1,0 +1,71 @@
+{
+ "contract": "mv2-compete-result-v1",
+ "name": "mv2-body-so101-reach-v3",
+ "id": "828389d71217",
+ "field": "robotics-hardware",
+ "run": "20261207T081216Z-robotics-hardware",
+ "kind": "compete",
+ "status": "ok",
+ "reason": "",
+ "host": "dell",
+ "image": "python:3.12",
+ "started_at": "2026-12-07T13:12:41.072600+00:00",
+ "finished_at": "2026-12-07T13:18:55.375851+00:00",
+ "duration_seconds": 374,
+ "limits": {
+  "cpu": 1.0,
+  "memory_gb": 1.0,
+  "timeout_minutes": 60.0
+ },
+ "peak_memory_gb": null,
+ "network": {
+  "setup": true,
+  "run": true
+ },
+ "steps": [
+  {
+   "step": "setup-01-python",
+   "cmd": "python fetch_frozen.py munimtechnologies/mv2-body v0.8.0 run_so101.py so101grade.py test_so101grade.py PLAN-so101-reach.md",
+   "exit": 0,
+   "seconds": 1
+  },
+  {
+   "step": "setup-02-sh",
+   "cmd": "sh -c 'pip install --no-cache-dir \"mujoco>=3.3,<5\" \"numpy>=1.26\"'",
+   "exit": 0,
+   "seconds": 24
+  },
+  {
+   "step": "setup-03-python",
+   "cmd": "python -c \"import mujoco, numpy; print('mujoco', mujoco.__version__, 'numpy', numpy.__version__)\"",
+   "exit": 0,
+   "seconds": 2
+  },
+  {
+   "step": "run-01-python",
+   "cmd": "python -m unittest -v test_so101grade",
+   "exit": 0,
+   "seconds": 0
+  },
+  {
+   "step": "run-02-python",
+   "cmd": "python -u run_so101.py --out-dir /out",
+   "exit": 0,
+   "seconds": 21
+  }
+ ],
+ "out_files": [
+  "reach_rows.jsonl",
+  "so101_report.json"
+ ],
+ "out_files_total": 2,
+ "out_skipped": [],
+ "upload_skipped": [],
+ "summary_tail": "[run-02-python stdout] 614999999999,\n   -0.0009794652485835592,\n   0.24634517669302677\n  ]\n },\n \"grade\": {\n  \"P1\": {\n   \"share\": 1.0,\n   \"threshold\": 0.8,\n   \"verdict\": \"held\",\n   \"wilson95\": [\n    0.9668374746205164,\n    1.0\n   ]\n  },\n  \"P2\": {\n   \"clear\": 109,\n   \"n\": 112,\n   \"share\": 0.9732142857142857,\n   \"threshold\": 0.7,\n   \"verdict\": \"held\",\n   \"wilson95\": [\n    0.9241932640734014,\n    0.9908493458353014\n   ]\n  },\n  \"P3\": {\n   \"median_mm\": 0.23019979155585257,\n   \"n\": 112,\n   \"threshold_mm\": 10.0,\n   \"verdict\": \"held\"\n  },\n  \"core_reached\": 112,\n  \"core_targets\": 112,\n  \"grader\": \"0.1.0\"\n },\n \"model\": {\n  \"actuated_arm_joints\": 5,\n  \"arm_joints\": [\n   \"shoulder_pan\",\n   \"shoulder_lift\",\n   \"elbow_flex\",\n   \"wrist_flex\",\n   \"wrist_roll\"\n  ],\n  \"limits\": [\n   [\n    -1.91986,\n    1.91986\n   ],\n   [\n    -1.7453293,\n    1.7453293\n   ],\n   [\n    -1.69,\n    1.69\n   ],\n   [\n    -1.658063,\n    1.658063\n   ],\n   [\n    -2.7438473,\n    2.8412063\n   ]\n  ],\n  \"ngeom\": 52,\n  \"nq\": 13,\n  \"nu\": 6,\n  \"nv\": 12,\n  \"timestep\": 0.005,\n  \"tool\": \"site:gripperframe\"\n },\n \"mujoco\": \"4.1.0\",\n \"pick\": {\n  \"successes\": 19,\n  \"trials\": 20,\n  \"wilson95\": [\n   0.7638641064874331,\n   0.9911187805671268\n  ]\n },\n \"seconds\": 20.4\n}\n",
+ "paths": {
+  "workdir": "/work (copy of E:\\MV2-Pursuit\\work\\20261207T081216Z-robotics-hardware\\jobs)",
+  "out": "/out -> out/",
+  "data": "/data (docker volume mv2c-data-mv2-body-so101, kept for later jobs)"
+ },
+ "note": ""
+}
