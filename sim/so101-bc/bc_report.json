@@ -1,0 +1,294 @@
+{
+ "bcgrade": "0.1.0",
+ "by": "MV2 of Munim, Inc. Made with AI agents. Apache-2.0.",
+ "constants": {
+  "AZ_IN": [
+   -45.0,
+   45.0
+  ],
+  "BATCH": 256,
+  "DEMO_SEED": 20261208,
+  "EPOCHS": 200,
+  "EVAL_SEED": 20261209,
+  "HIDDEN": [
+   256,
+   256
+  ],
+  "LIFT_OK": 0.05,
+  "LR": 0.001,
+  "N_DEMOS": 200,
+  "N_EVAL": 50,
+  "N_OOD": 20,
+  "OOD_SEED": 20261210,
+  "PHASES": [
+   [
+    "open",
+    null,
+    0.5
+   ],
+   [
+    "hover",
+    0.1,
+    1.5
+   ],
+   [
+    "descend",
+    0.005,
+    1.5
+   ],
+   [
+    "close",
+    null,
+    1.0
+   ],
+   [
+    "lift",
+    0.12,
+    1.5
+   ]
+  ],
+  "R_IN": [
+   0.15,
+   0.26
+  ],
+  "R_OOD": [
+   0.26,
+   0.3
+  ],
+  "TICK_S": 0.05,
+  "TRAIN_SEED": 7,
+  "VAL_FRAC": 0.1
+ },
+ "counts": {
+  "n_in": 50,
+  "n_ood": 20,
+  "policy_in": 0,
+  "policy_ood": 0,
+  "replay_in": 32,
+  "scripted_in": 50,
+  "scripted_ood": 18
+ },
+ "demos": {
+  "attempted": 200,
+  "kept": 200,
+  "seconds": 1290.7
+ },
+ "grade": {
+  "Q1": "failed",
+  "Q2": "failed",
+  "Q3_exploratory": "not lower out of band",
+  "bcgrade": "0.1.0",
+  "policy_in": {
+   "ci95": [
+    0.0,
+    0.0713
+   ],
+   "k": 0,
+   "n": 50,
+   "rate": 0.0
+  },
+  "policy_ood": {
+   "ci95": [
+    0.0,
+    0.1611
+   ],
+   "k": 0,
+   "n": 20,
+   "rate": 0.0
+  },
+  "replay_in": {
+   "ci95": [
+    0.5014,
+    0.7586
+   ],
+   "k": 32,
+   "n": 50,
+   "rate": 0.64
+  },
+  "rules": {
+   "N_IN": 50,
+   "Q1_MIN": 35,
+   "SCRIPTED_MIN": 45
+  },
+  "scripted_in": {
+   "ci95": [
+    0.9287,
+    1.0
+   ],
+   "k": 50,
+   "n": 50,
+   "rate": 1.0
+  },
+  "scripted_ood": {
+   "ci95": [
+    0.699,
+    0.9721
+   ],
+   "k": 18,
+   "n": 20,
+   "rate": 0.9
+  },
+  "valid": true
+ },
+ "menagerie_commit": "3abca2e302625cec9429c49806121ea2855cef81",
+ "model_sha256": {
+  "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+  "assets/base_motor_holder_so101_v1.stl": "8cd2f241037ea377af1191fffe0dd9d9006beea6dcc48543660ed41647072424",
+  "assets/base_so101_v2.stl": "bb12b7026575e1f70ccc7240051f9d943553bf34e5128537de6cd86fae33924d",
+  "assets/motor_holder_so101_base_v1.stl": "31242ae6fb59d8b15c66617b88ad8e9bded62d57c35d11c0c43a70d2f4caa95b",
+  "assets/motor_holder_so101_wrist_v1.stl": "887f92e6013cb64ea3a1ab8675e92da1e0beacfd5e001f972523540545e08011",
+  "assets/moving_jaw_so101_gripper_part0_v1.stl": "3a92e115d1934d4c45cff808c4eff2ea10361a137a7f89940033a1f8a821b88c",
+  "assets/moving_jaw_so101_gripper_part1_v1.stl": "d10f6c671d26f62988ec95efee9370a0657b5833b3c5f8aad59fd69a87ef2aee",
+  "assets/moving_jaw_so101_gripper_v1.stl": "e8a5dc040b98e27453a5b74f9087d1dbca14589cf9a17c4de7868d5ab98413cd",
+  "assets/moving_jaw_so101_v1.stl": "785a9dded2f474bc1d869e0d3dae398a3dcd9c0c345640040472210d2861fa9d",
+  "assets/rotation_pitch_so101_v1.stl": "9be900cc2a2bf718102841ef82ef8d2873842427648092c8ed2ca1e2ef4ffa34",
+  "assets/sts3215_03a_no_horn_v1.stl": "75ef3781b752e4065891aea855e34dc161a38a549549cd0970cedd07eae6f887",
+  "assets/sts3215_03a_v1.stl": "a37c871fb502483ab96c256baf457d36f2e97afc9205313d9c5ab275ef941cd0",
+  "assets/under_arm_so101_v1.stl": "d01d1f2de365651dcad9d6669e94ff87ff7652b5bb2d10752a66a456a86dbc71",
+  "assets/upper_arm_so101_v1.stl": "475056e03a17e71919b82fd88ab9a0b898ab50164f2a7943652a6b2941bb2d4f",
+  "assets/waveshare_mounting_plate_so101_v2.stl": "e197e24005a07d01bbc06a8c42311664eaeda415bf859f68fa247884d0f1a6e9",
+  "assets/wrist_roll_follower_so101_camera_mount.stl": "58c457b33a26d9c9bb337aa351173e7123f84719a93f486541adef6eba57ae21",
+  "assets/wrist_roll_follower_so101_gripper_part0_v1.stl": "370eb470a6ab48b08febcaeb5274d2bcc91246692532ce12c795fb82977def72",
+  "assets/wrist_roll_follower_so101_v1.stl": "4b17b410a12d64ec39554abc3e8054d8a97384b2dc4a8d95a5ecb2a93670f5f4",
+  "assets/wrist_roll_pitch_so101_v2.stl": "6c7ec5525b4d8b9e397a30ab4bb0037156a5d5f38a4adf2c7d943d6c56eda5ae",
+  "scene.xml": "d3037f0fd36b61a9b6805b2c79831e7a392276d0f490145d01f718542eee9150",
+  "so101.xml": "982c02c027ec0c62d3459d0a6eb00dfb7dc13a451992e72ce99addc71f209805"
+ },
+ "mujoco": "4.1.0",
+ "numpy": "2.5.5",
+ "own_sha256": {
+  "PLAN-so101-bc.md": "ef54e75de921d7d02b934e7317f5c354b4df19d69fc03d7ec1e84d06c28183b9",
+  "bcgrade.py": "b1990617e6c4a4d715ce7ea39925f2f93bb4857a045762d93f3bd590e70702d4",
+  "run_so101.py": "27bd9ad0edaf9d787a6f2ba579b745f731b7927ee132aeb583b66ae5026c2647",
+  "so101_bc.py": "561c0ce019b76fde5c8c6d8f1de67f1c83ab20bd9924ed5f83be6b856378f2ea",
+  "so101grade.py": "98ff05498422cdbe97f62dfd10fed9618b5b977d604dc27f943a89d4af95321a",
+  "test_bcgrade.py": "389e21b5720767f222876ba4d9655dbe76c49c7e5415fb94b9d5a624ded988e6",
+  "test_so101_bc.py": "c571cd1637a2887edecf7316beaa02d215b95d2a70c277366c557ff103f857c8"
+ },
+ "plan": "PLAN-so101-bc.md",
+ "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+ "python": "3.12.16",
+ "run_so101": "0.1.0",
+ "seconds": 8339.5,
+ "sim": {
+  "forward": {
+   "forward_xy": [
+    0.9999968026217737,
+    -0.002528783547310632
+   ],
+   "other_side": 54,
+   "same_side": 189,
+   "samples": 243
+  },
+  "gripper": {
+   "close_cmd": -0.174533,
+   "closed_end": -0.174533,
+   "jaw_dist_m": {
+    "-0.174533": 0.027153914004708332,
+    "1.7453292": 0.10385922044808896
+   },
+   "open_cmd": 0.9773843199999999,
+   "open_end": 1.7453292
+  },
+  "steps_per_tick": 10,
+  "ticks": 120,
+  "timestep": 0.005
+ },
+ "so101_bc": "0.1.0",
+ "train": {
+  "curve_every_10": [
+   [
+    0.07258110045040404,
+    0.02555790616752913
+   ],
+   [
+    0.0064331730654637095,
+    0.010176333796661009
+   ],
+   [
+    0.004709966615912461,
+    0.008971466675485118
+   ],
+   [
+    0.003515526837001672,
+    0.0077197667779014744
+   ],
+   [
+    0.002750669628381051,
+    0.007108752165820171
+   ],
+   [
+    0.0022519117016075304,
+    0.006798729544401566
+   ],
+   [
+    0.001763504714221147,
+    0.006333652376153245
+   ],
+   [
+    0.0014038049570266212,
+    0.005495996558232027
+   ],
+   [
+    0.0010423278421049624,
+    0.004935477527915875
+   ],
+   [
+    0.0008038895929913624,
+    0.004737543951794761
+   ],
+   [
+    0.0006518073613886015,
+    0.004495777577893234
+   ],
+   [
+    0.0005631512017234741,
+    0.0045095143207118955
+   ],
+   [
+    0.0004833935720712962,
+    0.004479899710310212
+   ],
+   [
+    0.00043186765811056713,
+    0.004150918373439935
+   ],
+   [
+    0.00038741581160185577,
+    0.004294041869350642
+   ],
+   [
+    0.0003616308837338472,
+    0.004255711698931973
+   ],
+   [
+    0.0003406805219051962,
+    0.004249698120850816
+   ],
+   [
+    0.0003199864569556476,
+    0.004247013313178158
+   ],
+   [
+    0.00030768860364163887,
+    0.004150512312690217
+   ],
+   [
+    0.00030093860151267414,
+    0.004185524120374556
+   ]
+  ],
+  "episodes_train": 180,
+  "episodes_val": 20,
+  "loss_first": [
+   0.07258110045040404,
+   0.02555790616752913
+  ],
+  "loss_last": [
+   0.0002983265034387961,
+   0.004185389954078694
+  ],
+  "samples_train": 21600,
+  "seconds": 6490.9
+ }
+}

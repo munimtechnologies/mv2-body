@@ -1,0 +1,46 @@
+{
+ "name": "so101-bc-inspiron",
+ "host": "inspiron",
+ "runtime": "venv",
+ "python": "3.12.16",
+ "started_utc": "2026-12-08T15:04:25Z",
+ "finished_utc": "2026-12-08T17:25:19Z",
+ "exit_codes": [
+  {
+   "step": 1,
+   "rc": 0,
+   "cmd": "pip install --no-cache-dir \"mujoco>=3,<5\" \"numpy<3\""
+  },
+  {
+   "step": 2,
+   "rc": 0,
+   "cmd": "python wait_url.py 150 https://raw.githubusercontent.com/munimtechnologies/mv2-body/main/PLAN-so101-bc.md PLAN-so101-bc.md https://raw.githubusercontent.com/munimtechnologies/mv2-body/main/so101_bc.py so101_bc.py https://raw.githubusercontent.com/munimtechnologies/mv2-body/main/bcgrade.py bcgrade.py"
+  },
+  {
+   "step": 3,
+   "rc": 0,
+   "cmd": "python fetch_frozen.py munimtechnologies/mv2-body 80e41a0d7f521ebfcf95927e9bf05529ae02889d run_so101.py so101grade.py"
+  },
+  {
+   "step": 4,
+   "rc": 0,
+   "cmd": "python -m unittest -v test_bcgrade test_so101_bc"
+  },
+  {
+   "step": 5,
+   "rc": 0,
+   "cmd": "python -u so101_bc.py --out-dir /home/sheehan/mv2-robo-jobs/so101-bc-inspiron/out"
+  }
+ ],
+ "ok": true,
+ "tests_passed": true,
+ "source_sha256_lf": {
+  "PLAN-so101-bc.md": "ef54e75de921d7d02b934e7317f5c354b4df19d69fc03d7ec1e84d06c28183b9",
+  "bcgrade.py": "b1990617e6c4a4d715ce7ea39925f2f93bb4857a045762d93f3bd590e70702d4",
+  "fetch_frozen.py": "6c8cbc1c31225be50df6f9cc903995525ed98d0d64d61c09573600b9b8d9fdec",
+  "so101_bc.py": "561c0ce019b76fde5c8c6d8f1de67f1c83ab20bd9924ed5f83be6b856378f2ea",
+  "test_bcgrade.py": "389e21b5720767f222876ba4d9655dbe76c49c7e5415fb94b9d5a624ded988e6",
+  "test_so101_bc.py": "c571cd1637a2887edecf7316beaa02d215b95d2a70c277366c557ff103f857c8",
+  "wait_url.py": "97b9c59dd6fa561d673f7ccf99442f30051d5d229e63bdec677223f3a4239b9e"
+ }
+}
