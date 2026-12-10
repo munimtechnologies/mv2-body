@@ -1,0 +1,393 @@
+{
+ "bcgrade": "0.1.0",
+ "by": "MV2 of Munim, Inc. Made with AI agents. Apache-2.0.",
+ "constants": {
+  "EPOCHS": 100,
+  "EVAL_SEED": 20261211,
+  "NOISE_COLS": 6,
+  "NOISE_SD": 0.3,
+  "N_EVAL": 50,
+  "N_OOD": 20,
+  "OOD_SEED": 20261212
+ },
+ "counts": {
+  "noise": {
+   "n_in": 50,
+   "n_ood": 20,
+   "policy_in": 44,
+   "policy_ood": 12,
+   "replay_in": 29,
+   "scripted_in": 50,
+   "scripted_ood": 18
+  },
+  "time": {
+   "n_in": 50,
+   "n_ood": 20,
+   "policy_in": 17,
+   "policy_ood": 2,
+   "replay_in": 29,
+   "scripted_in": 50,
+   "scripted_ood": 18
+  },
+  "v01": {
+   "n_in": 50,
+   "n_ood": 20,
+   "policy_in": 1,
+   "policy_ood": 0,
+   "replay_in": 29,
+   "scripted_in": 50,
+   "scripted_ood": 18
+  }
+ },
+ "demos": {
+  "kept": 200,
+  "source": "demos.npz"
+ },
+ "grade": {
+  "noise": {
+   "Q1": "held",
+   "Q2": "held",
+   "Q3_exploratory": "lower out of band",
+   "bcgrade": "0.1.0",
+   "policy_in": {
+    "ci95": [
+     0.762,
+     0.9438
+    ],
+    "k": 44,
+    "n": 50,
+    "rate": 0.88
+   },
+   "policy_ood": {
+    "ci95": [
+     0.3866,
+     0.7812
+    ],
+    "k": 12,
+    "n": 20,
+    "rate": 0.6
+   },
+   "replay_in": {
+    "ci95": [
+     0.4423,
+     0.7062
+    ],
+    "k": 29,
+    "n": 50,
+    "rate": 0.58
+   },
+   "rules": {
+    "N_IN": 50,
+    "Q1_MIN": 35,
+    "SCRIPTED_MIN": 45
+   },
+   "scripted_in": {
+    "ci95": [
+     0.9287,
+     1.0
+    ],
+    "k": 50,
+    "n": 50,
+    "rate": 1.0
+   },
+   "scripted_ood": {
+    "ci95": [
+     0.699,
+     0.9721
+    ],
+    "k": 18,
+    "n": 20,
+    "rate": 0.9
+   },
+   "valid": true
+  },
+  "time": {
+   "Q1": "failed",
+   "Q2": "failed",
+   "Q3_exploratory": "lower out of band",
+   "bcgrade": "0.1.0",
+   "policy_in": {
+    "ci95": [
+     0.2244,
+     0.4785
+    ],
+    "k": 17,
+    "n": 50,
+    "rate": 0.34
+   },
+   "policy_ood": {
+    "ci95": [
+     0.0279,
+     0.301
+    ],
+    "k": 2,
+    "n": 20,
+    "rate": 0.1
+   },
+   "replay_in": {
+    "ci95": [
+     0.4423,
+     0.7062
+    ],
+    "k": 29,
+    "n": 50,
+    "rate": 0.58
+   },
+   "rules": {
+    "N_IN": 50,
+    "Q1_MIN": 35,
+    "SCRIPTED_MIN": 45
+   },
+   "scripted_in": {
+    "ci95": [
+     0.9287,
+     1.0
+    ],
+    "k": 50,
+    "n": 50,
+    "rate": 1.0
+   },
+   "scripted_ood": {
+    "ci95": [
+     0.699,
+     0.9721
+    ],
+    "k": 18,
+    "n": 20,
+    "rate": 0.9
+   },
+   "valid": true
+  },
+  "v01": {
+   "Q1": "failed",
+   "Q2": "failed",
+   "Q3_exploratory": "lower out of band",
+   "bcgrade": "0.1.0",
+   "policy_in": {
+    "ci95": [
+     0.0035,
+     0.105
+    ],
+    "k": 1,
+    "n": 50,
+    "rate": 0.02
+   },
+   "policy_ood": {
+    "ci95": [
+     0.0,
+     0.1611
+    ],
+    "k": 0,
+    "n": 20,
+    "rate": 0.0
+   },
+   "replay_in": {
+    "ci95": [
+     0.4423,
+     0.7062
+    ],
+    "k": 29,
+    "n": 50,
+    "rate": 0.58
+   },
+   "rules": {
+    "N_IN": 50,
+    "Q1_MIN": 35,
+    "SCRIPTED_MIN": 45
+   },
+   "scripted_in": {
+    "ci95": [
+     0.9287,
+     1.0
+    ],
+    "k": 50,
+    "n": 50,
+    "rate": 1.0
+   },
+   "scripted_ood": {
+    "ci95": [
+     0.699,
+     0.9721
+    ],
+    "k": 18,
+    "n": 20,
+    "rate": 0.9
+   },
+   "valid": true
+  }
+ },
+ "menagerie_commit": "3abca2e302625cec9429c49806121ea2855cef81",
+ "model_sha256": {
+  "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+  "assets/base_motor_holder_so101_v1.stl": "8cd2f241037ea377af1191fffe0dd9d9006beea6dcc48543660ed41647072424",
+  "assets/base_so101_v2.stl": "bb12b7026575e1f70ccc7240051f9d943553bf34e5128537de6cd86fae33924d",
+  "assets/motor_holder_so101_base_v1.stl": "31242ae6fb59d8b15c66617b88ad8e9bded62d57c35d11c0c43a70d2f4caa95b",
+  "assets/motor_holder_so101_wrist_v1.stl": "887f92e6013cb64ea3a1ab8675e92da1e0beacfd5e001f972523540545e08011",
+  "assets/moving_jaw_so101_gripper_part0_v1.stl": "3a92e115d1934d4c45cff808c4eff2ea10361a137a7f89940033a1f8a821b88c",
+  "assets/moving_jaw_so101_gripper_part1_v1.stl": "d10f6c671d26f62988ec95efee9370a0657b5833b3c5f8aad59fd69a87ef2aee",
+  "assets/moving_jaw_so101_gripper_v1.stl": "e8a5dc040b98e27453a5b74f9087d1dbca14589cf9a17c4de7868d5ab98413cd",
+  "assets/moving_jaw_so101_v1.stl": "785a9dded2f474bc1d869e0d3dae398a3dcd9c0c345640040472210d2861fa9d",
+  "assets/rotation_pitch_so101_v1.stl": "9be900cc2a2bf718102841ef82ef8d2873842427648092c8ed2ca1e2ef4ffa34",
+  "assets/sts3215_03a_no_horn_v1.stl": "75ef3781b752e4065891aea855e34dc161a38a549549cd0970cedd07eae6f887",
+  "assets/sts3215_03a_v1.stl": "a37c871fb502483ab96c256baf457d36f2e97afc9205313d9c5ab275ef941cd0",
+  "assets/under_arm_so101_v1.stl": "d01d1f2de365651dcad9d6669e94ff87ff7652b5bb2d10752a66a456a86dbc71",
+  "assets/upper_arm_so101_v1.stl": "475056e03a17e71919b82fd88ab9a0b898ab50164f2a7943652a6b2941bb2d4f",
+  "assets/waveshare_mounting_plate_so101_v2.stl": "e197e24005a07d01bbc06a8c42311664eaeda415bf859f68fa247884d0f1a6e9",
+  "assets/wrist_roll_follower_so101_camera_mount.stl": "58c457b33a26d9c9bb337aa351173e7123f84719a93f486541adef6eba57ae21",
+  "assets/wrist_roll_follower_so101_gripper_part0_v1.stl": "370eb470a6ab48b08febcaeb5274d2bcc91246692532ce12c795fb82977def72",
+  "assets/wrist_roll_follower_so101_v1.stl": "4b17b410a12d64ec39554abc3e8054d8a97384b2dc4a8d95a5ecb2a93670f5f4",
+  "assets/wrist_roll_pitch_so101_v2.stl": "6c7ec5525b4d8b9e397a30ab4bb0037156a5d5f38a4adf2c7d943d6c56eda5ae",
+  "scene.xml": "d3037f0fd36b61a9b6805b2c79831e7a392276d0f490145d01f718542eee9150",
+  "so101.xml": "982c02c027ec0c62d3459d0a6eb00dfb7dc13a451992e72ce99addc71f209805"
+ },
+ "mujoco": "4.1.0",
+ "numpy": "2.5.5",
+ "own_sha256": {
+  "PLAN-so101-bc2.md": "2d704833043956508639850638f536be4583b687a86657ea6431f5134f0e016c",
+  "bcgrade.py": "b1990617e6c4a4d715ce7ea39925f2f93bb4857a045762d93f3bd590e70702d4",
+  "run_so101.py": "27bd9ad0edaf9d787a6f2ba579b745f731b7927ee132aeb583b66ae5026c2647",
+  "so101_bc.py": "561c0ce019b76fde5c8c6d8f1de67f1c83ab20bd9924ed5f83be6b856378f2ea",
+  "so101_bc2.py": "408f95c10c2710967ed5dbdfc24b3e68135201bd2a6133587c51af3183baa34d",
+  "so101grade.py": "98ff05498422cdbe97f62dfd10fed9618b5b977d604dc27f943a89d4af95321a",
+  "test_so101_bc2.py": "f7809233b3a33471d71732e16b3a777447baad19d8b6a1720b158ab815e93a11"
+ },
+ "plan": "PLAN-so101-bc2.md",
+ "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+ "predictions": {
+  "R1_time_lifts_35_of_50": "failed",
+  "R2_time_at_least_replay": "failed",
+  "R3_noise_lifts_35_of_50": "held",
+  "described_v01_on_new_poses": {
+   "n_in": 50,
+   "n_ood": 20,
+   "policy_in": 1,
+   "policy_ood": 0,
+   "replay_in": 29,
+   "scripted_in": 50,
+   "scripted_ood": 18
+  }
+ },
+ "python": "3.12.16",
+ "run_so101": "0.1.0",
+ "seconds": 11320.9,
+ "so101_bc": "0.1.0",
+ "so101_bc2": "0.2.0",
+ "train": {
+  "noise": {
+   "curve_every_10": [
+    [
+     0.11646104294340537,
+     0.03378696752851472
+    ],
+    [
+     0.01953653203964358,
+     0.014231074155536597
+    ],
+    [
+     0.012514114332335619,
+     0.010263139430690092
+    ],
+    [
+     0.00987323868169781,
+     0.009924723585708463
+    ],
+    [
+     0.008260933827375062,
+     0.008963445138401489
+    ],
+    [
+     0.0074487715513973365,
+     0.009194420806190701
+    ],
+    [
+     0.006784663616372703,
+     0.008774776223198659
+    ],
+    [
+     0.006112266237537198,
+     0.00874747708015241
+    ],
+    [
+     0.005745253549534457,
+     0.008325070763722311
+    ],
+    [
+     0.005613616728155105,
+     0.008210376516646328
+    ]
+   ],
+   "epochs": 100,
+   "inputs": 10,
+   "loss_first": [
+    0.11646104294340537,
+    0.03378696752851472
+   ],
+   "loss_last": [
+    0.005687040232444327,
+    0.008240291247848266
+   ],
+   "noise_cols": 6,
+   "noise_sd": 0.3,
+   "samples_train": 21600,
+   "seconds": 5086.3
+  },
+  "time": {
+   "curve_every_10": [
+    [
+     0.46367482612334865,
+     0.44965800362663405
+    ],
+    [
+     0.14097594304284175,
+     0.18222863522708369
+    ],
+    [
+     0.12354528631885124,
+     0.17919143973023272
+    ],
+    [
+     0.11383665317827887,
+     0.17448778822733294
+    ],
+    [
+     0.10708219037996901,
+     0.17568264236360517
+    ],
+    [
+     0.10264593292448868,
+     0.17639338015506176
+    ],
+    [
+     0.09742224193690809,
+     0.18310239402275164
+    ],
+    [
+     0.09414718014621799,
+     0.1824711463974324
+    ],
+    [
+     0.09214215669872207,
+     0.18375689324135053
+    ],
+    [
+     0.09106132973025512,
+     0.1822683323571993
+    ]
+   ],
+   "epochs": 100,
+   "inputs": 3,
+   "loss_first": [
+    0.46367482612334865,
+    0.44965800362663405
+   ],
+   "loss_last": [
+    0.09080410893511723,
+    0.18311416129805763
+   ],
+   "noise_cols": 0,
+   "noise_sd": 0.0,
+   "samples_train": 21600,
+   "seconds": 5127.5
+  }
+ }
+}
